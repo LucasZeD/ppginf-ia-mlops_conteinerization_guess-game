@@ -1,0 +1,15 @@
+ARG PYTHON_VERSION=3.12
+FROM python:${PYTHON_VERSION}-slim
+
+WORKDIR /app
+
+# Instalar as dependências antes de copiar o código para reutilizar a camada do pip.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY run.py .
+COPY guess/ guess/
+COPY repository/ repository/
+
+# Executar o Flask na rede do contêiner e desativar o recarregamento automático.
+CMD ["python", "-m", "flask", "--app", "run", "run", "--host=0.0.0.0", "--port=5000", "--no-debugger", "--no-reload"]
